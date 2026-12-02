@@ -109,7 +109,6 @@ func (r *PostgresRepo) Create(ctx context.Context, client *domain.Client) error 
 	return r.db.QueryRowxContext(ctx, query, args...).Scan(&client.ID)
 } 
 
-// ИСПРАВЛЕННЫЙ GetPromoCodeByCode (добавлены все поля)
 func (r *PostgresRepo) GetPromoCodeByCode(ctx context.Context, code string) (*domain.PromoCode, error) {
 	var promoCode domain.PromoCode
 
@@ -128,11 +127,9 @@ func (r *PostgresRepo) GetPromoCodeByCode(ctx context.Context, code string) (*do
 	return &promoCode, nil
 }
 
-// ИСПРАВЛЕННЫЙ IsPromoUsedByPhone (добавлен promoID, ищем в orders)
 func (r *PostgresRepo) IsPromoUsedByPhone(ctx context.Context, phone string, promoID int64) (bool, error) {
 	var used bool
 
-	// Проверяем, есть ли заказ с этим телефоном и этим промокодом
 	err := r.db.GetContext(ctx, &used, `
 		SELECT EXISTS(
 			SELECT 1 FROM orders 
@@ -163,21 +160,5 @@ func (r *PostgresRepo) SaveReview(ctx context.Context, review *domain.Review) er
 		VALUES ($1, $2, $3)
 	`, review.ClientTgID, review.ClientName, review.MessageText)
 	return err
-}
-
-func (r *PostgresRepo) GetReviewsByProductID(ctx context.Context, productID int64) ([]domain.Review, error) {
-	var reviews []domain.Review
-
-	err := r.db.SelectContext(ctx, &reviews, `
-		SELECT id, client_tg_id, product_id, rating, comment
-		FROM reviews
-		WHERE product_id = $1
-	`, productID)
-	
-	if err != nil {
-		return nil, err
-	}
-
-	return reviews, nil
 }
 
