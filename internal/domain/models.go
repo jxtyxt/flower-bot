@@ -73,6 +73,6 @@ type OrderRepository interface {
 }
 
 type OrderUseCase interface {
-	PlaceOrder(ctx context.Context, order *Order) error
+	PlaceOrder(ctx context.Context, order *Order, promoCodeStr string) error
 	ProcessReview(ctx context.Context, review *Review) error
 }
